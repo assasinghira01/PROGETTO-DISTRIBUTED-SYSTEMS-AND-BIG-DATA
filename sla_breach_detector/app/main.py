@@ -84,7 +84,7 @@ def sla_worker(shared_config):
                 
                 # Inizializzazione dinamica
                 if key not in history:
-                    history[key] = deque(maxlen=100)
+                    history[key] = deque(maxlen=10)
                     breach_stats[key] = {
                         "below_min": 0,
                         "above_max": 0,
