@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-system
+  namespace: myapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-system
+  template:
+    metadata:
+      labels:
+        app: notification-system
+    spec:
+      initContainers:
+      - name: wait-for-kafka
+        image: busybox
+        command: ['sh', '-c', 'until nc -vz kafka 9092; do echo waiting for kafka; sleep 2; done;'] #aspetta kafka
+      containers:
+        - name: notification-system
+          image: notification-system:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8003 # Porta Prometheus specifica per il Notifier
+          env:
+            - name: KAFKA_BROKER
+              value: "kafka:9092"
+            # Variabili per invio Email 
+            - name: EMAIL_USER
+              value: "studentescarvaglieri@gmail.com"
+            - name: EMAIL_PASS
+              value: "qvcz xfyi ohqe tthg" 
+            
+            - name: K8S_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-system-service
+  namespace: myapp
+  labels:
+    app: notification-system
+spec:
+  selector:
+    app: notification-system
+  ports:
+    - name: metrics
+      port: 8003       
+      targetPort: 8003 

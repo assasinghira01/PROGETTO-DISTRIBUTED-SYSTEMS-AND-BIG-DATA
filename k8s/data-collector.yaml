@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-collector
+  namespace: myapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: data-collector
+  template:
+    metadata:
+      labels:
+        app: data-collector
+    spec:
+      containers:
+        - name: data-collector
+          image: data-collector:latest 
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+            - containerPort: 5000
+          env:
+            - name: USER_MANAGER_HOST
+              value: "user-manager-service" 
+            - name: K8S_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka:9092"
+            - name: DB_HOST
+              value: "data-db"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: data-collector-service
+  namespace: myapp
+spec:
+  selector:
+    app: data-collector
+  ports:
+    - name: metrics 
+      protocol: TCP
+      port: 8000
+      targetPort: 8000
+    - name: api #  porta per Flask
+      protocol: TCP
+      port: 5000
+      targetPort: 5000

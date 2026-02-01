@@ -1,0 +1,8 @@
+Flask==3.1.2
+requests==2.32.5
+confluent-kafka
+PyYAML==6.0.1              # per leggere lo sla_config.yaml
+Werkzeug==3.1.3
+Jinja2==3.1.6
+urllib3==2.5.0
+certifi==2025.11.12

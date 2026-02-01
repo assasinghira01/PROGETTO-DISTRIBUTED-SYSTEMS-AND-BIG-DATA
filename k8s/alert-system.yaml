@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-system
+  namespace: myapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alert-system
+  template:
+    metadata:
+      labels:
+        app: alert-system
+    spec: 
+      initContainers:
+      - name: wait-for-kafka
+        image: busybox
+        command: ['sh', '-c', 'until nc -vz kafka 9092; do echo waiting for kafka; sleep 2; done;'] #aspetta kafka
+      containers:
+        - name: alert-system
+          image: alert-system:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8001 # Porta Prometheus dell'Alert System
+          env:
+            - name: KAFKA_BROKER
+              value: "kafka:9092" 
+            - name: K8S_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-system-service
+  namespace: myapp
+spec:
+  selector:
+    app: alert-system
+  ports:
+    - name: metrics
+      port: 8001
+      targetPort: 8001

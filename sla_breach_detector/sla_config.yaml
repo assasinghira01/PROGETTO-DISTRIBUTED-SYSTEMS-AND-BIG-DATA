@@ -1,0 +1,18 @@
+scrape_interval_seconds: 15
+check_interval_seconds: 75
+
+metrics:
+  - name: collection_duration
+    promql: collection_duration_seconds
+    min: 0
+    max: 0.0001
+
+  - name: alert_processing_duration
+    promql: alert_processing_duration_seconds
+    min: 0
+    max: 0.00001
+    
+  - name: email_sending_duration
+    promql: email_sending_duration_seconds
+    min: 2
+    max: 5.0

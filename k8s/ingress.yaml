@@ -1,0 +1,54 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api-ingress
+  namespace: myapp
+  annotations:
+    # Specifica l'utilizzo del controller NGINX
+    kubernetes.io/ingress.class: "nginx"
+    # Fondamentale: rimuove il prefisso (/users, /collector, ecc.) prima di inoltrare la chiamata al microservizio
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: "nginx"
+  rules:
+    - http:
+        paths:
+          # --- 1. USER MANAGER ---
+          # Gestisce rotte come /users/register, /users/list, ecc.
+          - path: /users(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: user-manager-service
+                port:
+                  number: 5000
+
+          # --- 2. DATA COLLECTOR ---
+          # Gestisce la rotta /collector/monitor
+          - path: /collector(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: data-collector-service
+                port:
+                  number: 5000
+
+          # --- 3. FLIGHTS ---
+          # Gestisce la rotta /flights/
+          - path: /flights(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: data-collector-service
+                port:
+                  number: 5000
+
+                  # --- 3. SLA ---
+          # Gestisce la rotta /sla/
+          - path: /sla(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: sla-breach-detector-service
+                port:
+                  number: 8002

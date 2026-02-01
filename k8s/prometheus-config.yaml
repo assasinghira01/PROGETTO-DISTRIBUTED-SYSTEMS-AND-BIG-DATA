@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: myapp
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+
+    scrape_configs:
+      - job_name: "data-collector"
+        static_configs:
+          - targets: ["data-collector-service:8000"] 
+
+      - job_name: "alert-system"
+        static_configs:
+          - targets: ["alert-system-service:8001"] 
+          
+      - job_name: "notification-system"
+        static_configs:
+          - targets: ["notification-system-service:8003"] 

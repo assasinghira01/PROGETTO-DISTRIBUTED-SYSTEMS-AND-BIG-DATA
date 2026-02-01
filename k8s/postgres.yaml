@@ -1,0 +1,118 @@
+# --- DATABASE 1: DATA COLLECTOR ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-db-pvc
+  namespace: myapp
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: data-db 
+  namespace: myapp
+spec:
+  selector:
+    app: data-db
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-db
+  namespace: myapp
+spec:
+  selector:
+    matchLabels:
+      app: data-db
+  template:
+    metadata:
+      labels:
+        app: data-db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:15
+        env:
+        - name: POSTGRES_DB
+          value: "data_db" 
+        - name: POSTGRES_PASSWORD
+          value: "password"
+        - name: POSTGRES_USER
+          value: "postgres"
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - name: data-storage
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: data-storage
+        persistentVolumeClaim:
+          claimName: data-db-pvc
+
+---
+# --- DATABASE 2: USER MANAGER ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: user-db-pvc
+  namespace: myapp
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-db 
+  namespace: myapp
+spec:
+  selector:
+    app: user-db
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-db
+  namespace: myapp
+spec:
+  selector:
+    matchLabels:
+      app: user-db
+  template:
+    metadata:
+      labels:
+        app: user-db
+    spec: 
+      containers: 
+      - name: postgres
+        image: postgres:15
+        env:
+        - name: POSTGRES_DB
+          value: "user_db" 
+        - name: POSTGRES_PASSWORD
+          value: "password"
+        - name: POSTGRES_USER
+          value: "postgres"
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - name: user-storage
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: user-storage
+        persistentVolumeClaim:
+          claimName: user-db-pvc

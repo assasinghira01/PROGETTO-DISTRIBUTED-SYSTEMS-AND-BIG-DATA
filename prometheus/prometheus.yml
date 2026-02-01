@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s  
+
+scrape_configs:
+  - job_name: "data-collector"
+    static_configs:
+      - targets: ["data-collector:8000"] 
+
+  - job_name: "alert-system"
+    static_configs:
+      - targets: ["alert-system:8001"]   
+      
+  - job_name: "notification-system"
+    static_configs:
+      - targets: ["notification-system:8003"] 

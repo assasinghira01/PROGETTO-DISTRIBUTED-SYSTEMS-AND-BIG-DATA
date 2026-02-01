@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sla-breach-detector
+  namespace: myapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sla-breach-detector
+  template:
+    metadata:
+      labels:
+        app: sla-breach-detector
+    spec:
+      initContainers:
+      - name: wait-for-kafka
+        image: busybox
+        command: ['sh', '-c', 'until nc -vz kafka 9092; do echo waiting for kafka; sleep 2; done;'] #aspetta kafka
+      containers:
+        - name: sla-detector
+          image: sla-breach-detector:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8002 # Porta per le API Flask
+          env:
+            - name: K8S_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka:9092"
+            - name: PROMETHEUS_URL
+              value: "http://prometheus-service:9090"
+          volumeMounts:
+            - name: config-volume
+              mountPath: /config 
+      volumes:
+        - name: config-volume
+          configMap:
+            name: sla-breach-config 
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sla-breach-detector-service
+  namespace: myapp
+spec:
+  selector:
+    app: sla-breach-detector
+  ports:
+    - name: api
+      protocol: TCP
+      port: 8002
+      targetPort: 8002
