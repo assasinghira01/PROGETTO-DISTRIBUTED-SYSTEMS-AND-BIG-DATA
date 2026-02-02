@@ -57,7 +57,7 @@ opensky_breaker = CircuitBreaker(
 )
 
 # --- POLLING E RATE LIMIT ---
-POLL_INTERVAL =  int(os.getenv('POLL_INTERVAL_SECONDS', '200'))   #10 minuti di default
+POLL_INTERVAL =  int(os.getenv('POLL_INTERVAL_SECONDS', '600'))   #10 minuti di default
 API_CALL_DELAY = int(os.getenv('API_CALL_DELAY', '2'))  # delay tra chiamate API (secondi)
 
 # --- CACHE TOKEN ---
